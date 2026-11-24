@@ -10,6 +10,28 @@ import {
 
 export const dynamic = "force-dynamic";
 
+// El número de comercios activos cambia con baja frecuencia. Se comparte
+// durante un minuto entre las peticiones que atiende una misma instancia para
+// que el comparador no espere una segunda consulta a la base en cada lectura.
+const TTL_COMERCIOS_MS = 60_000;
+let cacheComercios: { promesa: Promise<number>; fecha: number } | null = null;
+
+function totalComerciosActivos(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const cache = cacheComercios;
+  if (cache && Date.now() - cache.fecha < TTL_COMERCIOS_MS) {
+    return cache.promesa;
+  }
+  const promesa = Promise.resolve(
+    supabase
+      .from("comercios")
+      .select("*", { count: "exact", head: true })
+      .eq("activo", true)
+      .then(({ count }) => count ?? 0),
+  );
+  cacheComercios = { fecha: Date.now(), promesa };
+  return promesa;
+}
+
 type FilaRpc = FilaComparador & {
   ref_lat: number | null;
   ref_lng: number | null;
@@ -34,9 +56,7 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
 
-  // Las dos lecturas son independientes. Ejecutarlas en paralelo evita que el
-  // recuento de comercios sume una ida y vuelta completa a cada consulta.
-  const [{ data, error }, { count: totalComercios }] = await Promise.all([
+  const [{ data, error }, totalComercios] = await Promise.all([
     supabase.rpc("fn_comparador", {
       p_producto: params.producto,
       p_lat: params.lat ?? undefined,
@@ -45,10 +65,7 @@ export async function GET(request: NextRequest) {
     // El comparador solo muestra comercios con precio vigente. El total de
     // comercios activos permite decir cuántos faltaron, sin confundir
     // ausencia de precio con ausencia de venta (tarjeta «no vende / no relevado»).
-    supabase
-      .from("comercios")
-      .select("*", { count: "exact", head: true })
-      .eq("activo", true),
+    totalComerciosActivos(supabase),
   ]);
 
   if (error) {
