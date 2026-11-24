@@ -33,23 +33,27 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("fn_comparador", {
-    p_producto: params.producto,
-    p_lat: params.lat ?? undefined,
-    p_lng: params.lng ?? undefined,
-  });
+
+  // Las dos lecturas son independientes. Ejecutarlas en paralelo evita que el
+  // recuento de comercios sume una ida y vuelta completa a cada consulta.
+  const [{ data, error }, { count: totalComercios }] = await Promise.all([
+    supabase.rpc("fn_comparador", {
+      p_producto: params.producto,
+      p_lat: params.lat ?? undefined,
+      p_lng: params.lng ?? undefined,
+    }),
+    // El comparador solo muestra comercios con precio vigente. El total de
+    // comercios activos permite decir cuántos faltaron, sin confundir
+    // ausencia de precio con ausencia de venta (tarjeta «no vende / no relevado»).
+    supabase
+      .from("comercios")
+      .select("*", { count: "exact", head: true })
+      .eq("activo", true),
+  ]);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-
-  // El comparador solo muestra comercios con precio vigente. El total de
-  // comercios activos permite decir cuántos faltaron, sin confundir ausencia
-  // de precio con ausencia de venta (tarjeta «no vende / no relevado»).
-  const { count: totalComercios } = await supabase
-    .from("comercios")
-    .select("*", { count: "exact", head: true })
-    .eq("activo", true);
 
   const filas = (data ?? []) as FilaRpc[];
   const precios = ordenar(filas, params.orden);

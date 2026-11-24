@@ -321,7 +321,7 @@ export function ChatbotPac() {
               disabled={cargando}
               placeholder="Ej: precio del aceite, ofertas hoy..."
               aria-label="Escribe tu consulta sobre precios en Pedro Aguirre Cerda"
-              className="flex-1 bg-transparent px-3.5 py-2.5 text-sm text-pac-tinta placeholder:text-pac-tinta-suave focus:outline-none disabled:opacity-60"
+              className="flex-1 bg-transparent px-3.5 py-2.5 text-sm text-pac-tinta placeholder:text-pac-tinta-suave focus:outline focus:outline-2 focus:outline-pac-rojo disabled:opacity-60"
             />
             <button
               type="submit"
