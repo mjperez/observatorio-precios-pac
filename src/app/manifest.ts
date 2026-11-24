@@ -3,10 +3,7 @@ import type { MetadataRoute } from "next";
 /**
  * Manifiesto de la PWA (US-H1). Declara nombre, colores institucionales e icono
  * para que el navegador ofrezca instalar el observatorio en el teléfono.
- *
- * Falta el service worker, que es lo que habilita el modo sin conexión y el
- * aviso de instalación automático en Chrome. Sin él, el manifiesto por sí solo
- * no completa la historia: queda como base.
+ * El trabajador de servicio se registra desde el componente RegistrarServicio.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
