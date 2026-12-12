@@ -10,6 +10,7 @@ import {
   Tag,
   X,
 } from "lucide-react";
+import { TextoAsistente } from "@/components/texto_asistente";
 
 interface FuentePrecioUI {
   producto: string;
@@ -236,9 +237,7 @@ export function ChatbotPac() {
                         <span>Aviso del sistema</span>
                       </div>
                     )}
-                    <p className="whitespace-pre-line leading-relaxed">
-                      {msg.content}
-                    </p>
+                    <TextoAsistente texto={msg.content} />
 
                     {msg.fuentes && msg.fuentes.length > 0 && (
                       <div className="mt-2.5 border-t border-pac-linea pt-2">

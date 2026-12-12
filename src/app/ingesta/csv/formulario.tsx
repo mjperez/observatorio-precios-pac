@@ -61,7 +61,8 @@ export default function FormularioCsv({ comercios }: { comercios: Comercio[] }) 
                   Selecciona el archivo CSV
                 </span>
                 <span className="text-[11px] text-pac-tinta-suave">
-                  Hasta 1 MB · columnas: nombre, marca, formato, precio
+                  Hasta 900 KB y 500 filas · columnas: nombre, marca, formato,
+                  precio
                 </span>
                 <input
                   type="file"
