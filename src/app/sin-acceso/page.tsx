@@ -17,7 +17,7 @@ export default function SinAccesoPage() {
           <p className="mt-4 text-[14px] leading-relaxed text-pac-tinta-suave">
             La cuenta está activa, pero el rol asignado no habilita este módulo.
             Si crees que es un error, contacta al administrador del Observatorio
-            en la Dirección de Desarrollo Comunitario.
+            en la Dirección de Desarrollo Económico (DIDESE).
           </p>
 
           <div className="mt-8 flex flex-wrap gap-2">
