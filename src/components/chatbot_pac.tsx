@@ -168,7 +168,7 @@ export function ChatbotPac() {
   const mostrarSugerencias = mensajes.length === 1 && !cargando;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end print:hidden">
+    <div className="fixed bottom-5 right-5 z-[900] flex flex-col items-end print:hidden">
       {abierto && (
         <section
           aria-label="Ventana de chat del Asistente Observatorio PAC"

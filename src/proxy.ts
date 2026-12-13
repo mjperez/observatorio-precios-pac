@@ -4,6 +4,20 @@ import { NextResponse, type NextRequest } from "next/server";
 const RUTAS_PRIVADAS = ["/admin", "/dashboard", "/ingesta"];
 
 export async function proxy(request: NextRequest) {
+  const ruta = request.nextUrl.pathname;
+  const esPrivada = RUTAS_PRIVADAS.some(
+    (p) => ruta === p || ruta.startsWith(`${p}/`)
+  );
+  const tieneCookieSesion = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+
+  // En rutas públicas sin cookie de sesión no se consulta Auth ni se reescriben
+  // encabezados, permitiendo que la CDN sirva respuestas públicas con caché.
+  if (!esPrivada && !tieneCookieSesion) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -30,11 +44,6 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const ruta = request.nextUrl.pathname;
-  const esPrivada = RUTAS_PRIVADAS.some(
-    (p) => ruta === p || ruta.startsWith(`${p}/`)
-  );
 
   if (!user && esPrivada) {
     const url = request.nextUrl.clone();

@@ -11,6 +11,8 @@ function auditoria(perfilId: string) {
 }
 
 function refrescar() {
+  revalidatePath("/");
+  revalidatePath("/comparador");
   revalidatePath("/admin");
   revalidatePath("/admin/validacion");
 }
